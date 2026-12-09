@@ -1,0 +1,110 @@
+<script setup lang="ts">
+/*
+  Démo de socle-ui-extra : infobulles sur des boutons (texte et icônes), les quatre placements,
+  une infobulle dans un SoclePopover et une infobulle pilotée par v-model.
+*/
+import { ref, watchEffect } from 'vue'
+import { SoclePopover } from 'socle-ui'
+import { SocleTooltip, type TooltipPlacement } from 'socle-ui-extra'
+
+const card = 'rounded-socle-lg border border-socle-border-subtle bg-socle-surface p-6 shadow-sm'
+
+/* ---------- Thème clair / sombre, mémorisé ---------- */
+const dark = ref(localStorage.getItem('socle-extra-demo-theme') === 'dark')
+watchEffect(() => {
+  document.documentElement.dataset.theme = dark.value ? 'dark' : 'light'
+  localStorage.setItem('socle-extra-demo-theme', dark.value ? 'dark' : 'light')
+})
+
+const placements: TooltipPlacement[] = ['top', 'right', 'bottom', 'left']
+
+const tools = [
+  { label: 'Gras', icon: 'B' },
+  { label: 'Italique', icon: 'I' },
+  { label: 'Souligné', icon: 'U' },
+  { label: 'Barré', icon: 'S' },
+]
+
+const manual = ref(false)
+const disabled = ref(false)
+</script>
+
+<template>
+  <main class="mx-auto flex max-w-3xl flex-col gap-6 p-8">
+    <header class="flex items-center justify-between">
+      <h1 class="text-2xl font-semibold">socle-ui-extra</h1>
+      <button type="button" class="socle-button" @click="dark = !dark">
+        {{ dark ? 'Thème clair' : 'Thème sombre' }}
+      </button>
+    </header>
+
+    <section :class="card" class="flex flex-col gap-4">
+      <h2 class="text-lg font-semibold">SocleTooltip</h2>
+
+      <p class="text-sm text-socle-text-muted">Description d'un bouton (aria-describedby) :</p>
+      <div class="flex flex-wrap gap-3">
+        <SocleTooltip text="Enregistre sans fermer le formulaire" :disabled>
+          <template #trigger="{ props }">
+            <button v-bind="props" type="button" class="socle-button-primary">Enregistrer</button>
+          </template>
+        </SocleTooltip>
+        <label class="flex items-center gap-2 text-sm">
+          <input v-model="disabled" type="checkbox" /> Désactiver l'infobulle
+        </label>
+      </div>
+
+      <p class="text-sm text-socle-text-muted">Barre d'outils : boutons-icônes nommés par l'infobulle (label) ; passer de l'un à l'autre l'affiche sans délai.</p>
+      <div class="flex gap-1">
+        <SocleTooltip v-for="tool in tools" :key="tool.label" :text="tool.label" label>
+          <template #trigger="{ props }">
+            <button v-bind="props" type="button" class="socle-button w-9 px-0 font-serif">
+              <span aria-hidden="true">{{ tool.icon }}</span>
+            </button>
+          </template>
+        </SocleTooltip>
+      </div>
+
+      <p class="text-sm text-socle-text-muted">Placements (retournés si la place manque) :</p>
+      <div class="flex flex-wrap gap-3">
+        <SocleTooltip v-for="p in placements" :key="p" :text="`Infobulle ${p}`" :placement="p">
+          <template #trigger="{ props }">
+            <button v-bind="props" type="button" class="socle-button">{{ p }}</button>
+          </template>
+        </SocleTooltip>
+        <SocleTooltip placement="bottom" :arrow="false">
+          <template #trigger="{ props }">
+            <button v-bind="props" type="button" class="socle-button">Sans flèche, texte long</button>
+          </template>
+          Une infobulle plus longue revient à la ligne au-delà de sa largeur maximale, fixée par
+          --socle-tooltip-max-width.
+        </SocleTooltip>
+      </div>
+
+      <p class="text-sm text-socle-text-muted">Dans un SoclePopover (l'infobulle ne le ferme pas) et pilotée par v-model :</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <SoclePopover placement="bottom" align="start" role="dialog" aria-label="Options" class="w-64">
+          <template #trigger="{ props }">
+            <button v-bind="props" type="button" class="socle-button">Options</button>
+          </template>
+          <div class="flex flex-col items-start gap-2">
+            <p>Survolez le bouton ci-dessous.</p>
+            <SocleTooltip text="Réinitialise les options" placement="right">
+              <template #trigger="{ props }">
+                <button v-bind="props" type="button" class="socle-button-link p-0">Réinitialiser</button>
+              </template>
+            </SocleTooltip>
+          </div>
+        </SoclePopover>
+
+        <SocleTooltip v-model="manual" text="Affichée par le v-model">
+          <template #trigger="{ props }">
+            <span v-bind="props" class="text-sm underline decoration-dotted">Cible</span>
+          </template>
+        </SocleTooltip>
+        <button type="button" class="socle-button" @click="manual = !manual">
+          {{ manual ? 'Masquer' : 'Afficher' }}
+        </button>
+      </div>
+    </section>
+  </main>
+</template>

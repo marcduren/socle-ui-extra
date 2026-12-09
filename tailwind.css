@@ -1,0 +1,141 @@
+/*
+  tailwind.css — point d'entrée Tailwind de socle-ui-extra.
+  À importer dans la feuille CSS principale de l'application, après Tailwind et socle-ui
+  (qui fournit les tokens --socle-color-* et --socle-radius) :
+
+    @import "tailwindcss";
+    @import "socle-ui/tailwind.css";
+    @import "socle-ui-extra/tailwind.css";
+*/
+
+/* Fait analyser les composants par Tailwind (le chemin est relatif à ce fichier). */
+@source "./*.{vue,ts}";
+
+/*
+  Tokens propres à socle-ui-extra, dans la couche `base` comme ceux de socle-ui :
+  toute règle de l'application les remplace (sur :root, ou sur un élément pour une zone).
+*/
+@layer base {
+  :root,
+  :host {
+    /* Infobulle (SocleTooltip) : fond et texte, en inversion de la surface */
+    --socle-color-tooltip: var(--color-slate-900);
+    --socle-color-on-tooltip: var(--color-white);
+  }
+}
+
+@theme inline {
+  --color-socle-tooltip: var(--socle-color-tooltip);
+  --color-socle-on-tooltip: var(--socle-color-on-tooltip);
+}
+
+@layer components {
+  /* ===================== SocleTooltip ===================== */
+
+  /*
+    Ancrage : le déclencheur porte `anchor-name` (via les props du slot), l'infobulle reçoit
+    --socle-anchor. Centrée sur le déclencheur (`span-all` + `anchor-center`),
+    retournée (`position-try-fallbacks`) quand la place manque.
+
+    Personnalisation (variables CSS, à poser sur l'infobulle via `class` ou `style`) :
+    --socle-tooltip-offset      écart entre le déclencheur et l'infobulle
+    --socle-tooltip-max-width   largeur maximale (défaut min(20rem, 100vw - 1rem))
+    --socle-tooltip-arrow-size  côté du carré qui forme la flèche (défaut 0.5rem)
+  */
+  .socle-tooltip {
+    --_offset: var(--socle-tooltip-offset, 0.375rem);
+    --_arrow: var(--socle-tooltip-arrow-size, 0.5rem);
+
+    /* Neutralise les styles par défaut de [popover] (inset: 0; margin: auto; bordure; overflow) */
+    inset: auto;
+    margin: 0;
+    border: 0;
+    overflow: visible;
+
+    position-anchor: var(--socle-anchor);
+    position-visibility: anchors-visible;
+
+    width: max-content;
+    max-width: var(--socle-tooltip-max-width, min(20rem, 100vw - 1rem));
+    overflow-wrap: break-word;
+
+    /* La flèche (descendante) interroge l'infobulle : a-t-elle été retournée ? */
+    container-type: anchored;
+
+    opacity: 0;
+    transition:
+      opacity 100ms ease,
+      display 100ms allow-discrete,
+      overlay 100ms allow-discrete;
+  }
+
+  .socle-tooltip:popover-open {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .socle-tooltip:popover-open {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .socle-tooltip {
+      transition: none;
+    }
+  }
+
+  /* --- Placement --- */
+  .socle-tooltip:is([data-placement="top"], [data-placement="bottom"]) {
+    margin-block: var(--_offset);
+    justify-self: anchor-center;
+    position-try-fallbacks: flip-block;
+    --_x: 50%;
+  }
+
+  .socle-tooltip[data-placement="top"] { position-area: top span-all; --_y: 100%; }
+  .socle-tooltip[data-placement="bottom"] { position-area: bottom span-all; --_y: 0%; }
+
+  .socle-tooltip:is([data-placement="left"], [data-placement="right"]) {
+    margin-inline: var(--_offset);
+    align-self: anchor-center;
+    position-try-fallbacks: flip-inline;
+    --_y: 50%;
+  }
+
+  .socle-tooltip[data-placement="left"] { position-area: left span-all; --_x: 100%; }
+  .socle-tooltip[data-placement="right"] { position-area: right span-all; --_x: 0%; }
+
+  /* --- Flèche --- */
+  /*
+    Un carré tourné de 45°, centré sur le bord tourné vers le déclencheur, sous le fond de
+    l'infobulle (z-index -1) : seule la pointe dépasse. Les requêtes `@container anchored`
+    injectées par SocleTooltip.vue passent --_fx / --_fy à 1 quand l'infobulle est retournée.
+    Sans elles, impossible de savoir de quel côté elle est : la flèche reste masquée.
+  */
+  .socle-tooltip-arrow {
+    display: none;
+  }
+
+  @supports (container-type: anchored) {
+    .socle-tooltip[data-arrow] {
+      --_offset: var(--socle-tooltip-offset, 0.5rem);
+    }
+
+    .socle-tooltip-arrow {
+      --_fx: 0;
+      --_fy: 0;
+      display: block;
+      position: absolute;
+      z-index: -1;
+      left: calc(var(--_fx) * 100% + (1 - 2 * var(--_fx)) * var(--_x));
+      top: calc(var(--_fy) * 100% + (1 - 2 * var(--_fy)) * var(--_y));
+      width: var(--_arrow);
+      height: var(--_arrow);
+      margin: calc(var(--_arrow) / -2);
+      rotate: 45deg;
+      background: inherit;
+      border-radius: 0.0625rem;
+    }
+  }
+}

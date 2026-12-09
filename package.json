@@ -1,7 +1,7 @@
 {
   "name": "socle-ui-extra",
   "version": "0.0.0",
-  "description": "Composants Vue 3 complémentaires pour socle-ui.",
+  "description": "Composants Vue 3 accessibles, complémentaires de socle-ui : infobulle (SocleTooltip).",
   "license": "MIT",
   "author": "Marc DUREN",
   "repository": {
@@ -16,11 +16,14 @@
   "main": "./index.ts",
   "exports": {
     ".": "./index.ts",
-    "./*.vue": "./*.vue"
+    "./*.vue": "./*.vue",
+    "./tailwind.css": "./tailwind.css"
   },
   "files": [
     "index.ts",
     "*.vue",
+    "tailwind.css",
+    "docs",
     "CHANGELOG.md"
   ],
   "sideEffects": [
@@ -31,7 +34,10 @@
     "vue",
     "components",
     "tailwindcss",
-    "accessibility"
+    "accessibility",
+    "tooltip",
+    "popover",
+    "anchor-positioning"
   ],
   "peerDependencies": {
     "socle-ui": ">=0.13.0",
