@@ -1,0 +1,41 @@
+{
+  "name": "socle-ui-extra",
+  "version": "0.0.0",
+  "description": "Composants Vue 3 complémentaires pour socle-ui.",
+  "license": "MIT",
+  "author": "Marc DUREN",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcduren/socle-ui-extra.git"
+  },
+  "homepage": "https://github.com/marcduren/socle-ui-extra#readme",
+  "bugs": {
+    "url": "https://github.com/marcduren/socle-ui-extra/issues"
+  },
+  "type": "module",
+  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./*.vue": "./*.vue"
+  },
+  "files": [
+    "index.ts",
+    "*.vue",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "*.vue",
+    "*.css"
+  ],
+  "keywords": [
+    "vue",
+    "components",
+    "tailwindcss",
+    "accessibility"
+  ],
+  "peerDependencies": {
+    "socle-ui": ">=0.13.0",
+    "tailwindcss": "^4.0.0",
+    "vue": "^3.5.0"
+  }
+}
