@@ -1,6 +1,6 @@
 {
   "name": "socle-ui-extra",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Composants Vue 3 accessibles, complémentaires de socle-ui : infobulle (SocleTooltip), notifications (SocleToaster).",
   "license": "MIT",
   "author": "Marc DUREN",
