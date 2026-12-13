@@ -21,12 +21,19 @@
     /* Infobulle (SocleTooltip) : fond et texte, en inversion de la surface */
     --socle-color-tooltip: var(--color-slate-900);
     --socle-color-on-tooltip: var(--color-white);
+
+    /* Notifications (SocleToaster) : succès et avertissement (erreur : --socle-color-danger,
+       information : --socle-color-accent, fournis par socle-ui) */
+    --socle-color-success: var(--color-green-600);
+    --socle-color-warning: var(--color-amber-500);
   }
 }
 
 @theme inline {
   --color-socle-tooltip: var(--socle-color-tooltip);
   --color-socle-on-tooltip: var(--socle-color-on-tooltip);
+  --color-socle-success: var(--socle-color-success);
+  --color-socle-warning: var(--socle-color-warning);
 }
 
 @layer components {
@@ -136,6 +143,94 @@
       rotate: 45deg;
       background: inherit;
       border-radius: 0.0625rem;
+    }
+  }
+
+  /* ===================== SocleToaster ===================== */
+
+  /*
+    Conteneur : popover « manual » toujours ouvert, positionné dans un coin de la fenêtre.
+    Il laisse passer le pointeur ; seules les notifications le captent.
+
+    Personnalisation (variables CSS, à poser sur le conteneur via `class` ou `style`) :
+    --socle-toaster-offset   écart avec les bords de la fenêtre (défaut 1rem)
+    --socle-toaster-width    largeur des notifications (défaut min(24rem, 100vw - 2 × écart))
+    --socle-toaster-gap      espace entre deux notifications (défaut 0.5rem)
+  */
+  .socle-toaster {
+    --_offset: var(--socle-toaster-offset, 1rem);
+
+    /* Neutralise les styles par défaut de [popover] (inset: 0; margin: auto; bordure; fond) */
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+
+    width: var(--socle-toaster-width, min(24rem, 100vw - 2 * var(--_offset)));
+    pointer-events: none;
+  }
+
+  .socle-toaster[data-position^="top"] { top: var(--_offset); --_from: -0.5rem; }
+  .socle-toaster[data-position^="bottom"] { bottom: var(--_offset); --_from: 0.5rem; }
+  .socle-toaster[data-position$="left"] { left: var(--_offset); }
+  .socle-toaster[data-position$="right"] { right: var(--_offset); }
+  .socle-toaster[data-position$="center"] { left: 50%; translate: -50% 0; }
+
+  .socle-toaster-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--socle-toaster-gap, 0.5rem);
+  }
+
+  /* --- Notification --- */
+  .socle-toast {
+    --_tone: var(--socle-color-accent);
+    pointer-events: auto;
+  }
+
+  .socle-toast[data-variant="success"] { --_tone: var(--socle-color-success); }
+  .socle-toast[data-variant="warning"] { --_tone: var(--socle-color-warning); }
+  .socle-toast[data-variant="danger"] { --_tone: var(--socle-color-danger); }
+
+  .socle-toast-icon {
+    color: var(--_tone);
+  }
+
+  /* --- Entrée, sortie, déplacement (TransitionGroup) --- */
+  .socle-toast-enter-active,
+  .socle-toast-leave-active,
+  .socle-toast-move {
+    transition:
+      opacity 150ms ease,
+      translate 150ms ease;
+  }
+
+  /* Sortie hors du flux : les autres notifications glissent à sa place. */
+  .socle-toast-leave-active {
+    position: absolute;
+    inset-inline: 0;
+  }
+
+  .socle-toast-enter-from,
+  .socle-toast-leave-to {
+    opacity: 0;
+    translate: 0 var(--_from);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .socle-toast-enter-active,
+    .socle-toast-leave-active,
+    .socle-toast-move {
+      transition: opacity 150ms ease;
+    }
+
+    .socle-toast-enter-from,
+    .socle-toast-leave-to {
+      translate: none;
     }
   }
 }

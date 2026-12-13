@@ -5,6 +5,7 @@ Composants Vue 3 accessibles, complémentaires de [socle-ui](https://github.com/
 | Composant | Rôle |
 | --- | --- |
 | [`SocleTooltip`](docs/SocleTooltip.md) | Infobulle au survol et au focus clavier, ancrée au déclencheur |
+| [`SocleToaster`](docs/SocleToaster.md) | Notifications : messages courts et temporaires dans un coin de l'écran, via `toast()` |
 
 ## Prérequis
 
@@ -23,7 +24,7 @@ Dans la feuille CSS principale de l'application, après Tailwind et socle-ui :
 ```
 
 ```ts
-import { SocleTooltip } from 'socle-ui-extra'
+import { SocleToaster, SocleTooltip, toast } from 'socle-ui-extra'
 ```
 
 ## Démo

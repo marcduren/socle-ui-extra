@@ -1,11 +1,20 @@
 <script setup lang="ts">
 /*
   Démo de socle-ui-extra : infobulles sur des boutons (texte et icônes), les quatre placements,
-  une infobulle dans un SoclePopover et une infobulle pilotée par v-model.
+  une infobulle dans un SoclePopover et une infobulle pilotée par v-model ; notifications
+  (quatre variantes, sans délai, positions).
 */
 import { ref, watchEffect } from 'vue'
 import { SoclePopover } from 'socle-ui'
-import { SocleTooltip, type TooltipPlacement } from 'socle-ui-extra'
+import {
+  SocleToaster,
+  SocleTooltip,
+  clearToasts,
+  toast,
+  type ToastPosition,
+  type ToastVariant,
+  type TooltipPlacement,
+} from 'socle-ui-extra'
 
 const card = 'rounded-socle-lg border border-socle-border-subtle bg-socle-surface p-6 shadow-sm'
 
@@ -27,6 +36,17 @@ const tools = [
 
 const manual = ref(false)
 const disabled = ref(false)
+
+/* ---------- Notifications ---------- */
+const toastPosition = ref<ToastPosition>('bottom-right')
+const positions: ToastPosition[] = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right']
+
+const samples: { variant: ToastVariant; label: string; message: string }[] = [
+  { variant: 'info', label: 'Information', message: 'Une nouvelle version est disponible.' },
+  { variant: 'success', label: 'Succès', message: 'Modifications enregistrées.' },
+  { variant: 'warning', label: 'Avertissement', message: 'La connexion est lente : l\'envoi peut prendre du temps.' },
+  { variant: 'danger', label: 'Erreur', message: 'Échec de l\'enregistrement. Réessayez.' },
+]
 </script>
 
 <template>
@@ -39,7 +59,17 @@ const disabled = ref(false)
     </header>
 
     <section :class="card" class="flex flex-col gap-4">
-      <h2 class="text-lg font-semibold">SocleTooltip</h2>
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 class="text-lg font-semibold">SocleTooltip</h2>
+        <a
+          href="https://github.com/marcduren/socle-ui-extra/blob/master/docs/SocleTooltip.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm text-socle-accent-text underline"
+        >
+          Documentation sur GitHub
+        </a>
+      </div>
 
       <p class="text-sm text-socle-text-muted">Description d'un bouton (aria-describedby) :</p>
       <div class="flex flex-wrap gap-3">
@@ -106,5 +136,49 @@ const disabled = ref(false)
         </button>
       </div>
     </section>
+
+    <section :class="card" class="flex flex-col gap-4">
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 class="text-lg font-semibold">SocleToaster</h2>
+        <a
+          href="https://github.com/marcduren/socle-ui-extra/blob/master/docs/SocleToaster.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm text-socle-accent-text underline"
+        >
+          Documentation sur GitHub
+        </a>
+      </div>
+
+      <p class="text-sm text-socle-text-muted">Variantes (5 s ; le délai est suspendu au survol et au focus) :</p>
+      <div class="flex flex-wrap gap-3">
+        <button
+          v-for="s in samples"
+          :key="s.variant"
+          type="button"
+          class="socle-button"
+          @click="toast(s.message, { variant: s.variant })"
+        >
+          {{ s.label }}
+        </button>
+      </div>
+
+      <p class="text-sm text-socle-text-muted">Sans délai (reste jusqu'à sa fermeture) ; au-delà de trois, les plus anciennes partent :</p>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" class="socle-button" @click="toast('Ce message reste affiché.', { duration: 0 })">
+          Permanente
+        </button>
+        <button type="button" class="socle-button" @click="clearToasts()">Tout fermer</button>
+      </div>
+
+      <label class="flex items-center gap-2 text-sm">
+        Position :
+        <select v-model="toastPosition" class="rounded-socle-sm border border-socle-border bg-socle-surface px-2 py-1">
+          <option v-for="p in positions" :key="p" :value="p">{{ p }}</option>
+        </select>
+      </label>
+    </section>
+
+    <SocleToaster :position="toastPosition" />
   </main>
 </template>

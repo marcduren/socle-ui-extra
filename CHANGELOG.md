@@ -10,3 +10,6 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 - `SocleTooltip` : infobulle au survol et au focus clavier, ancrée au déclencheur (API Popover, CSS Anchor Positioning). Props `text`, `label`, `placement`, `arrow`, `delay`, `hideDelay`, `disabled` ; v-model ; fermeture par `Échap` (WCAG 1.4.13).
 - Tokens `--socle-color-tooltip` et `--socle-color-on-tooltip`.
+- `SocleToaster` et `toast()` : notifications courtes et temporaires dans un coin de l'écran (popover `manual` au top layer). Variantes `info`, `success`, `warning`, `danger` ; durée réglable ou illimitée ; props `position`, `max`, `label`, `closeLabel` ; fonctions `dismissToast()`, `clearToasts()`. Annonces par régions live (`role="status"`, `role="alert"` pour `danger`) ; délai suspendu au survol, au focus et onglet masqué (WCAG 2.2.1) ; fermeture par `Échap`.
+- Tokens `--socle-color-success` et `--socle-color-warning`.
+- Démo : section SocleToaster ; lien vers la documentation GitHub de chaque composant.
