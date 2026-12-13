@@ -5,7 +5,7 @@
   (quatre variantes, sans délai, positions).
 */
 import { ref, watchEffect } from 'vue'
-import { SoclePopover } from 'socle-ui'
+import { SoclePopover, SocleSelect } from 'socle-ui'
 import {
   SocleToaster,
   SocleTooltip,
@@ -38,14 +38,23 @@ const manual = ref(false)
 const disabled = ref(false)
 
 /* ---------- Notifications ---------- */
-const toastPosition = ref<ToastPosition>('bottom-right')
-const positions: ToastPosition[] = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right']
+// SocleSelect peut renvoyer null (aucune option choisie) : repli sur bottom-right.
+const toastPosition = ref<ToastPosition | null>('bottom-right')
+const positions: { value: ToastPosition; label: string }[] = [
+  { value: 'top-left', label: 'En haut à gauche' },
+  { value: 'top-center', label: 'En haut au centre' },
+  { value: 'top-right', label: 'En haut à droite' },
+  { value: 'bottom-left', label: 'En bas à gauche' },
+  { value: 'bottom-center', label: 'En bas au centre' },
+  { value: 'bottom-right', label: 'En bas à droite' },
+]
 
-const samples: { variant: ToastVariant; label: string; message: string }[] = [
-  { variant: 'info', label: 'Information', message: 'Une nouvelle version est disponible.' },
-  { variant: 'success', label: 'Succès', message: 'Modifications enregistrées.' },
-  { variant: 'warning', label: 'Avertissement', message: 'La connexion est lente : l\'envoi peut prendre du temps.' },
-  { variant: 'danger', label: 'Erreur', message: 'Échec de l\'enregistrement. Réessayez.' },
+// Classe du bouton : socle-button-danger pour celui qui déclenche une erreur.
+const samples: { variant: ToastVariant; label: string; message: string; button: string }[] = [
+  { variant: 'info', label: 'Information', message: 'Une nouvelle version est disponible.', button: 'socle-button' },
+  { variant: 'success', label: 'Succès', message: 'Modifications enregistrées.', button: 'socle-button' },
+  { variant: 'warning', label: 'Avertissement', message: 'La connexion est lente : l\'envoi peut prendre du temps.', button: 'socle-button' },
+  { variant: 'danger', label: 'Erreur', message: 'Échec de l\'enregistrement. Réessayez.', button: 'socle-button-danger' },
 ]
 </script>
 
@@ -65,7 +74,7 @@ const samples: { variant: ToastVariant; label: string; message: string }[] = [
           href="https://github.com/marcduren/socle-ui-extra/blob/master/docs/SocleTooltip.md"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-sm text-socle-accent-text underline"
+          class="socle-button-link p-0"
         >
           Documentation sur GitHub
         </a>
@@ -144,7 +153,7 @@ const samples: { variant: ToastVariant; label: string; message: string }[] = [
           href="https://github.com/marcduren/socle-ui-extra/blob/master/docs/SocleToaster.md"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-sm text-socle-accent-text underline"
+          class="socle-button-link p-0"
         >
           Documentation sur GitHub
         </a>
@@ -156,7 +165,7 @@ const samples: { variant: ToastVariant; label: string; message: string }[] = [
           v-for="s in samples"
           :key="s.variant"
           type="button"
-          class="socle-button"
+          :class="s.button"
           @click="toast(s.message, { variant: s.variant })"
         >
           {{ s.label }}
@@ -168,17 +177,12 @@ const samples: { variant: ToastVariant; label: string; message: string }[] = [
         <button type="button" class="socle-button" @click="toast('Ce message reste affiché.', { duration: 0 })">
           Permanente
         </button>
-        <button type="button" class="socle-button" @click="clearToasts()">Tout fermer</button>
+        <button type="button" class="socle-button-link" @click="clearToasts()">Tout fermer</button>
       </div>
 
-      <label class="flex items-center gap-2 text-sm">
-        Position :
-        <select v-model="toastPosition" class="rounded-socle-sm border border-socle-border bg-socle-surface px-2 py-1">
-          <option v-for="p in positions" :key="p" :value="p">{{ p }}</option>
-        </select>
-      </label>
+      <SocleSelect v-model="toastPosition" label="Position" :options="positions" class="w-56" />
     </section>
 
-    <SocleToaster :position="toastPosition" />
+    <SocleToaster :position="toastPosition ?? 'bottom-right'" />
   </main>
 </template>
