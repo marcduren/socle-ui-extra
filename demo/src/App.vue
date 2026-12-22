@@ -2,11 +2,12 @@
 /*
   Démo de socle-ui-extra : infobulles sur des boutons (texte et icônes), les quatre placements,
   une infobulle dans un SoclePopover et une infobulle pilotée par v-model ; notifications
-  (quatre variantes, sans délai, positions).
+  (quatre variantes, sans délai, positions) ; saisie d'une heure (bornes, pas, états).
 */
-import { ref, watchEffect } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import { SoclePopover, SocleSelect } from 'socle-ui'
 import {
+  SocleTimeInput,
   SocleToaster,
   SocleTooltip,
   clearToasts,
@@ -56,6 +57,12 @@ const samples: { variant: ToastVariant; label: string; message: string; button: 
   { variant: 'warning', label: 'Avertissement', message: 'La connexion est lente : l\'envoi peut prendre du temps.', button: 'socle-button' },
   { variant: 'danger', label: 'Erreur', message: 'Échec de l\'enregistrement. Réessayez.', button: 'socle-button-danger' },
 ]
+
+/* ---------- Saisie d'une heure ---------- */
+const meeting = ref<string | null>('14:30')
+const slot = ref<string | null>(null)
+const slotError = computed(() => (slot.value ? undefined : 'Choisissez un créneau.'))
+const timeDisabled = ref(false)
 </script>
 
 <template>
@@ -181,6 +188,49 @@ const samples: { variant: ToastVariant; label: string; message: string; button: 
       </div>
 
       <SocleSelect v-model="toastPosition" label="Position" :options="positions" class="w-56" />
+    </section>
+
+    <section :class="card" class="flex flex-col gap-4">
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 class="text-lg font-semibold">SocleTimeInput</h2>
+        <a
+          href="https://github.com/marcduren/socle-ui-extra/blob/master/docs/SocleTimeInput.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="socle-button-link p-0"
+        >
+          Documentation sur GitHub
+        </a>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <SocleTimeInput
+          v-model="meeting"
+          label="Heure du rendez-vous"
+          hint="Tapez « 1430 » ou « 14h30 » ; ↑ / ↓ pour ajuster."
+          :disabled="timeDisabled"
+        />
+        <SocleTimeInput
+          v-model="slot"
+          label="Créneau"
+          min="08:00"
+          max="18:30"
+          :step="15"
+          :error="slotError"
+          hint="De 8 h à 18 h 30, par quart d'heure."
+          required
+          :disabled="timeDisabled"
+        />
+        <SocleTimeInput model-value="09:15:42" label="Lecture seule (secondes ignorées)" readonly />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 text-sm">
+        <span>Valeurs : <code>{{ meeting ?? 'null' }}</code>, <code>{{ slot ?? 'null' }}</code></span>
+        <button type="button" class="socle-button" @click="meeting = null">Vider</button>
+        <label class="flex items-center gap-2">
+          <input v-model="timeDisabled" type="checkbox" /> Désactiver
+        </label>
+      </div>
     </section>
 
     <SocleToaster :position="toastPosition ?? 'bottom-right'" />

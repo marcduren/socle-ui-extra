@@ -12,8 +12,9 @@ export default defineConfig({
     // `import … from 'socle-ui-extra'` pointe sur les sources du dossier parent, comme un paquet installé.
     alias: { 'socle-ui-extra': extra },
     // Les composants sont hors de demo/ : sans dedupe, `import 'vue'` y chercherait
-    // un autre node_modules, et deux copies de Vue cohabiteraient.
-    dedupe: ['vue'],
+    // un autre node_modules, et deux copies de Vue cohabiteraient. Idem pour socle-ui,
+    // importé par SocleTimeInput.
+    dedupe: ['vue', 'socle-ui'],
   },
   server: {
     // Autorise le serveur de dev à lire les fichiers du dossier parent.

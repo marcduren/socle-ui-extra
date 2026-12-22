@@ -15,6 +15,7 @@
     "paths": {
       "socle-ui-extra": ["../index.ts"],
       "socle-ui-extra/*": ["../*"],
+      "socle-ui": ["./node_modules/socle-ui"],
       "vue": ["./node_modules/vue"]
     }
   },

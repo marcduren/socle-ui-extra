@@ -6,6 +6,7 @@ Composants Vue 3 accessibles, complémentaires de [socle-ui](https://github.com/
 | --- | --- |
 | [`SocleTooltip`](docs/SocleTooltip.md) | Infobulle au survol et au focus clavier, ancrée au déclencheur |
 | [`SocleToaster`](docs/SocleToaster.md) | Notifications : messages courts et temporaires dans un coin de l'écran, via `toast()` |
+| [`SocleTimeInput`](docs/SocleTimeInput.md) | Saisie d'une heure (heures et minutes, sans secondes), au format 24 h |
 
 ## Prérequis
 
@@ -24,7 +25,7 @@ Dans la feuille CSS principale de l'application, après Tailwind et socle-ui :
 ```
 
 ```ts
-import { SocleToaster, SocleTooltip, toast } from 'socle-ui-extra'
+import { SocleTimeInput, SocleToaster, SocleTooltip, toast } from 'socle-ui-extra'
 ```
 
 ## Démo

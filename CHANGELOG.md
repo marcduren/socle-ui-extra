@@ -6,6 +6,11 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Ajouté
+
+- `SocleTimeInput` : saisie d'une heure en heures et minutes, sans secondes, toujours au format 24 h. Deux segments `spinbutton` (clavier numérique sur mobile) ; v-model `"HH:MM"` ou `null` ; props `min`, `max`, `step` (minutes), `label`, `hint`, `error`, `required`, `disabled`, `readonly`, `name`, `ariaLabel`, `labels`. Habillage `SocleField` de socle-ui.
+- Démo : section SocleTimeInput.
+
 ## [0.1.0] - 2026-12-13
 
 ### Ajouté
