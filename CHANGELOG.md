@@ -6,6 +6,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+## [0.3.0] - 2026-12-22
+
 ### Ajouté
 
 - `SocleTimeInput` : méthode exposée `clear()`, qui vide les deux segments. Elle permet d'effacer une saisie incomplète : le v-model valant déjà `null`, le remettre à `null` n'avait aucun effet.
@@ -41,6 +43,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Tokens `--socle-color-success` et `--socle-color-warning`.
 - Démo : section SocleToaster ; lien vers la documentation GitHub de chaque composant ; boutons `socle-button-*` et `SocleSelect` de socle-ui.
 
-[Non publié]: https://github.com/marcduren/socle-ui-extra/compare/v0.2.0...HEAD
+[Non publié]: https://github.com/marcduren/socle-ui-extra/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/marcduren/socle-ui-extra/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/marcduren/socle-ui-extra/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/marcduren/socle-ui-extra/releases/tag/v0.1.0
