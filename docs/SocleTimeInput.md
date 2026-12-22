@@ -40,11 +40,12 @@ En plus des [props communes des champs de socle-ui](https://github.com/marcduren
 - **Valeur** : chaîne `"HH:MM"` (`"09:05"`, `"14:30"`) ou `null`.
 - **Saisie incomplète** : tant que les heures ou les minutes manquent, la valeur est `null`. La saisie partielle reste affichée.
 - **Secondes** : une valeur `"HH:MM:SS"` (colonne SQL `TIME`, par exemple) est acceptée, ses secondes sont ignorées. La prochaine modification émet `"HH:MM"`.
-- **Valeurs invalides** : une valeur comme `"25:00"` vide le champ.
+- **Valeurs invalides** : une valeur comme `"25:00"` donne un champ vide, et le champ caché de `name` aussi.
+- **Vider une saisie incomplète** : la valeur est déjà `null`, la remettre à `null` n'a donc aucun effet. Appelez `clear()` (voir [Exposé](#exposé)).
 
 ## Fonctionnement
 
-- **Bornes et pas** : les flèches et `Début` / `Fin` ne proposent que des valeurs permises. Une heure tapée hors bornes, ou des minutes hors du pas, sont corrigées quand le focus quitte le champ (minutes arrondies au pas inférieur, puis heure ramenée entre `min` et `max`).
+- **Bornes et pas** : les flèches et `Début` / `Fin` ne proposent que des valeurs permises. Une heure tapée hors bornes, ou des minutes hors du pas, sont corrigées quand le focus quitte le champ, ou sur `Entrée` (minutes arrondies au pas inférieur, puis heure ramenée à la première ou dernière valeur permise : avec `max="18:20"` et un pas de 15, 18:15). Une valeur reçue du v-model et que l'utilisateur n'a pas modifiée est laissée telle quelle.
 - **Saisie au clavier** : un premier chiffre qui ne peut pas commencer un nombre à deux chiffres (`3` à `9` pour les heures) est pris seul. Sinon le champ attend le second chiffre. Les heures complètes, le focus passe aux minutes.
 - **Collage** : coller `14:30` dans l'un des segments remplit les deux.
 - **Clic dans le cadre** (sur l'icône, par exemple) : focus sur le premier segment vide. Le clic sur le libellé donne le focus aux heures.
@@ -73,8 +74,12 @@ En plus des [props communes des champs de socle-ui](https://github.com/marcduren
 | `←` / `→` | Segment précédent / suivant. |
 | `:`, `h`, `.` ou espace | Dans les heures : passe aux minutes (« 14h30 » se tape tel quel). |
 | `Retour arrière` / `Suppr` | Vide le segment. `Retour arrière` sur des minutes vides revient aux heures. |
+| `Entrée` | Corrige l'heure si besoin, puis envoie le formulaire, comme dans un champ natif. |
 | `Tab` | Segment suivant, puis champ suivant. |
 
 ## Exposé
 
-`focus()`, via une ref de composant : donne le focus aux heures.
+Via une ref de composant :
+
+- `focus()` donne le focus aux heures ;
+- `clear()` vide les deux segments, y compris une saisie incomplète.

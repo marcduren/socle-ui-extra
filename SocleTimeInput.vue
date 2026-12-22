@@ -24,7 +24,8 @@
   - Clavier : chiffres (passage automatique aux minutes), ↑/↓, Début/Fin, ←/→ ou « : » / « h »
               pour changer de segment, Retour arrière / Suppr pour vider.
   - min / max / step : bornes "HH:MM" incluses et pas en minutes. Les flèches les respectent ;
-              une heure tapée hors bornes est ramenée dans les bornes quand le focus quitte le champ.
+              une heure tapée hors bornes est ramenée dans les bornes quand le focus quitte le champ,
+              ou sur Entrée. Une valeur que l'utilisateur n'a pas modifiée n'est jamais corrigée.
   - Erreur, hint, required, disabled : comme SocleInput. La validation reste à faire côté
               appelant (le <input type="hidden"> rendu avec `name` n'est jamais validé).
 -->
@@ -98,6 +99,15 @@ const minT = computed(() => toMinutes(props.min) ?? 0)
 const maxT = computed(() => toMinutes(props.max) ?? 23 * 60 + 59)
 const stepM = computed(() => Math.min(59, Math.max(1, Math.round(props.step) || 1)))
 
+/** Première heure permise (bornes et pas) en partant de `from`, ou `from` si la plage n'en contient aucune. */
+function allowed(from: number, dir: 1 | -1): number {
+  for (let v = from; v >= minT.value && v <= maxT.value; v += dir) if ((v % 60) % stepM.value === 0) return v
+  return from
+}
+
+const firstT = computed(() => allowed(minT.value, 1))
+const lastT = computed(() => allowed(maxT.value, -1))
+
 /* ---------- État ----------
   Les segments vivent indépendamment du modèle : tant qu'un seul est rempli, le modèle vaut null
   mais la saisie partielle reste affichée. */
@@ -127,11 +137,11 @@ type Segment = 'hours' | 'minutes'
 
 /** Plus petite et plus grande valeur permise pour un segment, compte tenu des bornes et du pas. */
 function range(seg: Segment): [number, number] {
-  const minH = Math.floor(minT.value / 60)
-  const maxH = Math.floor(maxT.value / 60)
+  const minH = Math.floor(firstT.value / 60)
+  const maxH = Math.floor(lastT.value / 60)
   if (seg === 'hours') return [minH, maxH]
-  const lo = hour.value === minH ? minT.value % 60 : 0
-  const hi = hour.value === maxH ? maxT.value % 60 : 59
+  const lo = hour.value === minH ? firstT.value % 60 : 0
+  const hi = hour.value === maxH ? lastT.value % 60 : 59
   const s = stepM.value
   const first = Math.ceil(lo / s) * s
   const last = Math.floor(hi / s) * s
@@ -143,10 +153,24 @@ function get(seg: Segment) {
   return seg === 'hours' ? hour.value : minute.value
 }
 
+/** Modifié par l'utilisateur depuis la dernière correction : sinon, traverser le champ ne change rien. */
+let edited = false
+
 function set(seg: Segment, v: number | null) {
+  edited = true
   if (seg === 'hours') hour.value = v
   else minute.value = v
   commit()
+}
+
+/** Flèches, Début / Fin : change le segment ; aux heures limites, les minutes restent dans les bornes. */
+function setWithin(seg: Segment, v: number) {
+  if (seg === 'hours' && minute.value != null) {
+    hour.value = v
+    const [first, last] = range('minutes')
+    minute.value = Math.min(last, Math.max(first, minute.value))
+  }
+  set(seg, v)
 }
 
 /** Flèches : valeur suivante ou précédente, en boucle dans la plage permise. */
@@ -154,19 +178,22 @@ function spin(seg: Segment, dir: 1 | -1) {
   const [first, last] = range(seg)
   const cur = get(seg)
   const s = seg === 'minutes' ? stepM.value : 1
-  if (cur == null) return set(seg, dir > 0 ? first : last)
+  if (cur == null) return setWithin(seg, dir > 0 ? first : last)
   let next = dir > 0 ? Math.floor(cur / s) * s + s : Math.ceil(cur / s) * s - s
   if (next > last) next = first
   if (next < first) next = last
-  set(seg, next)
+  setWithin(seg, next)
 }
 
-/** Ramène une heure complète dans les bornes et sur le pas (au départ du focus). */
+/** Ramène une heure complète, modifiée par l'utilisateur, dans les bornes et sur le pas
+ *  (au départ du focus, ou sur Entrée avant l'envoi du formulaire). */
 function normalize() {
+  if (!edited || props.readonly) return
+  edited = false
   if (hour.value == null || minute.value == null) return
   const s = stepM.value
   let total = hour.value * 60 + Math.floor(minute.value / s) * s
-  total = Math.min(maxT.value, Math.max(minT.value, total))
+  total = Math.min(lastT.value, Math.max(firstT.value, total))
   hour.value = Math.floor(total / 60)
   minute.value = total % 60
   commit()
@@ -218,6 +245,7 @@ function typeText(seg: Segment, text: string) {
     hour.value = p.h
     minute.value = p.m
     pending = ''
+    edited = true
     return commit()
   }
   for (const c of text) {
@@ -243,7 +271,7 @@ function onKeydown(seg: Segment, e: KeyboardEvent) {
       break
     case 'Home':
     case 'End':
-      if (editable) set(seg, range(seg)[e.key === 'Home' ? 0 : 1])
+      if (editable) setWithin(seg, range(seg)[e.key === 'Home' ? 0 : 1])
       pending = ''
       break
     case 'ArrowLeft':
@@ -258,6 +286,10 @@ function onKeydown(seg: Segment, e: KeyboardEvent) {
       if (seg === 'minutes' && minute.value == null && e.key === 'Backspace') focusSegment('hours')
       else clear(seg)
       break
+    case 'Enter':
+      // Le navigateur envoie le formulaire ensuite, avec l'heure corrigée.
+      normalize()
+      return
     default:
       return
   }
@@ -266,6 +298,8 @@ function onKeydown(seg: Segment, e: KeyboardEvent) {
 
 /** Toute modification du texte passe par ici : le champ n'affiche que ce que le modèle permet. */
 function onBeforeInput(seg: Segment, e: InputEvent) {
+  // Entrée : n'insère rien dans un <input>, mais l'annuler empêcherait l'envoi du formulaire.
+  if (e.inputType === 'insertLineBreak') return
   e.preventDefault()
   if (e.inputType.startsWith('delete')) clear(seg)
   else if (e.data) typeText(seg, e.data)
@@ -298,7 +332,7 @@ const box = ref<HTMLElement | null>(null)
 function onFocusout(e: FocusEvent) {
   if (box.value?.contains(e.relatedTarget as Node | null)) return
   pending = ''
-  if (!props.readonly) normalize()
+  normalize()
 }
 
 /* ---------- Accessibilité ---------- */
@@ -329,7 +363,17 @@ const boxClass = computed(() => [
   props.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-text',
 ])
 
-defineExpose({ focus: () => focusSegment('hours') })
+/** Vide les deux segments. Seul moyen d'effacer une saisie partielle : le modèle vaut déjà null,
+ *  et le remettre à null ne déclenche rien. */
+function reset() {
+  pending = ''
+  edited = false
+  hour.value = null
+  minute.value = null
+  commit()
+}
+
+defineExpose({ focus: () => focusSegment('hours'), clear: reset })
 </script>
 
 <template>
@@ -398,7 +442,7 @@ defineExpose({ focus: () => focusSegment('hours') })
         />
       </template>
 
-      <input v-if="name" type="hidden" :name="name" :value="model ?? ''" :disabled="disabled" />
+      <input v-if="name" type="hidden" :name="name" :value="compose() ?? ''" :disabled="disabled" />
     </div>
   </SocleField>
 </template>

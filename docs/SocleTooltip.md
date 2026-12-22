@@ -34,7 +34,7 @@ Pour un bouton sans texte visible, l'infobulle lui donne son nom :
 | `arrow` | `boolean` | `true` | Flèche pointant vers le déclencheur. |
 | `delay` | `number` | `400` | Délai d'affichage, en millisecondes. Nul si une autre infobulle vient de se fermer. |
 | `hideDelay` | `number` | `150` | Délai de masquage, en millisecondes : laisse le temps d'amener le pointeur sur l'infobulle. |
-| `disabled` | `boolean` | `false` | N'affiche plus l'infobulle. Le lien ARIA reste en place. |
+| `disabled` | `boolean` | `false` | N'affiche plus l'infobulle, même par le v-model (qui revient à `false`). Le lien ARIA reste en place. |
 
 ## Attributs transmis
 

@@ -62,7 +62,7 @@ const WARM_DELAY = 300
 </script>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right'
 
@@ -83,7 +83,7 @@ const props = withDefaults(
     delay?: number
     /** Délai de masquage, en millisecondes : laisse le temps d'amener le pointeur sur l'infobulle. */
     hideDelay?: number
-    /** Désactive l'infobulle (le lien ARIA reste en place). */
+    /** Désactive l'infobulle, v-model compris (le lien ARIA reste en place). */
     disabled?: boolean
   }>(),
   { label: false, placement: 'top', arrow: true, delay: 400, hideDelay: 150, disabled: false },
@@ -132,6 +132,10 @@ function clearTimers() {
 
 function show() {
   clearTimers()
+  if (props.disabled) {
+    open.value = false
+    return
+  }
   if (!tooltip.value || isOpen()) return
   if (current && current !== hide) current()
   tooltip.value.showPopover()
@@ -225,9 +229,13 @@ function onToggle(e: Event) {
 watch(open, (v) => (v ? show() : hide()), { flush: 'post' })
 watch(() => props.disabled, update)
 
-onMounted(() => {
+onMounted(async () => {
   installAnchoredCss()
-  if (supportsHint()) mode.value = 'hint'
+  if (supportsHint()) {
+    mode.value = 'hint'
+    // Changer l'attribut `popover` ferme l'infobulle : on attend qu'il soit posé pour l'ouvrir.
+    await nextTick()
+  }
   if (open.value) show()
 })
 

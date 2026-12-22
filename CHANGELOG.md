@@ -6,6 +6,24 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Ajouté
+
+- `SocleTimeInput` : méthode exposée `clear()`, qui vide les deux segments. Elle permet d'effacer une saisie incomplète : le v-model valant déjà `null`, le remettre à `null` n'avait aucun effet.
+
+### Corrigé
+
+- `SocleTimeInput` : traverser le champ sans rien saisir ne modifie plus une valeur hors bornes ou hors du pas (`14:07` devenait `14:00` avec un pas de 15).
+- `SocleTimeInput` : `Entrée` envoie le formulaire, comme dans un champ natif, avec l'heure corrigée.
+- `SocleTimeInput` : changer l'heure avec les flèches, `Début` ou `Fin` garde les minutes dans les bornes (`17:45` puis `↑` donnait `18:45` avec `max="18:30"`).
+- `SocleTimeInput` : une heure hors bornes est ramenée à une valeur qui respecte aussi le pas.
+- `SocleTimeInput` : avec `name`, une valeur invalide (`25:00`) n'est plus envoyée alors que le champ est vide, et les secondes ne sont plus transmises.
+- `SocleToaster` : au-dessus d'une boîte de dialogue modale, les notifications étaient inertes, et un clic sur leur bouton de fermeture pouvait fermer la boîte. Le conteneur est maintenant déplacé dans la boîte tant qu'elle est ouverte.
+- `SocleToaster` : des notifications simultanées sont toutes annoncées par les lecteurs d'écran, et non la dernière seulement.
+- `SocleToaster` : fermer une notification à la souris ne donne plus le focus à la suivante, dont le délai restait suspendu.
+- `toast()` : `duration: Infinity` garde la notification affichée au lieu de la fermer aussitôt.
+- `SocleTooltip` : une infobulle dont le v-model vaut `true` au montage reste affichée.
+- `SocleTooltip` : `disabled` empêche aussi l'affichage par le v-model et par `show()`.
+
 ## [0.2.0] - 2026-12-22
 
 ### Ajouté

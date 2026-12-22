@@ -13,7 +13,7 @@ export type ToastVariant = 'info' | 'success' | 'warning' | 'danger'
 export interface ToastOptions {
   /** Nature du message : couleur, icône, et annonce immédiate pour `danger`. */
   variant?: ToastVariant
-  /** Durée d'affichage en millisecondes ; 0 : reste jusqu'à sa fermeture. */
+  /** Durée d'affichage en millisecondes ; 0 ou Infinity : reste jusqu'à sa fermeture. */
   duration?: number
 }
 
@@ -27,6 +27,9 @@ export interface ToastItem {
 /** Durée par défaut : laisse le temps de lire un message court. */
 export const TOAST_DURATION = 5000
 
+/** Au-delà (ou Infinity), setTimeout se déclencherait aussitôt : la notification reste affichée. */
+const MAX_DURATION = 2 ** 31 - 1
+
 const items = reactive<ToastItem[]>([])
 let nextId = 1
 
@@ -36,11 +39,12 @@ export const toasts = readonly(items)
 /** Affiche une notification et renvoie son identifiant (pour `dismissToast`). */
 export function toast(message: string, options: ToastOptions = {}): number {
   const id = nextId++
+  const duration = options.duration ?? TOAST_DURATION
   items.push({
     id,
     message,
     variant: options.variant ?? 'info',
-    duration: Math.max(0, options.duration ?? TOAST_DURATION),
+    duration: duration > 0 && duration <= MAX_DURATION ? duration : 0,
   })
   return id
 }

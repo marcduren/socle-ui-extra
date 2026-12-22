@@ -32,7 +32,7 @@ Options de `toast()` :
 | Option | Type | Défaut | Description |
 | --- | --- | --- | --- |
 | `variant` | `'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` | Couleur et icône. `danger` est annoncé immédiatement par les lecteurs d'écran (`role="alert"`). |
-| `duration` | `number` | `5000` (`TOAST_DURATION`) | Durée d'affichage en millisecondes. `0` : reste jusqu'à sa fermeture. |
+| `duration` | `number` | `5000` (`TOAST_DURATION`) | Durée d'affichage en millisecondes. `0` ou `Infinity` : reste jusqu'à sa fermeture. |
 
 ## Props
 
@@ -57,9 +57,10 @@ Couleurs : la notification prend la surface de socle-ui (`--socle-color-surface`
 
 ## Fonctionnement
 
-- **Top layer** : le conteneur est un `popover="manual"` ouvert en permanence. Il passe au premier plan à chaque nouvelle notification, au-dessus d'une boîte de dialogue ouverte entre-temps. Il laisse passer le pointeur : seules les notifications le captent.
-- **Lecteurs d'écran** : deux régions live, présentes dès le montage, reçoivent le texte de chaque nouvelle notification : `role="status"` (annonce polie) et `role="alert"` pour `danger`. Un message identique au précédent est annoncé de nouveau. Les notifications affichées forment une région (repère) nommée par `label`.
+- **Top layer** : le conteneur est un `popover="manual"` ouvert en permanence. Il passe au premier plan à chaque nouvelle notification. Il laisse passer le pointeur : seules les notifications le captent.
+- **Boîte de dialogue modale** : tout ce qui est hors d'une boîte ouverte par `showModal()` est inerte. Le conteneur est donc déplacé dans la boîte au premier plan tant qu'elle est ouverte (il hérite alors de ses tokens), puis remis à sa place : les notifications restent visibles, cliquables et annoncées.
+- **Lecteurs d'écran** : deux régions live, présentes dès le montage, reçoivent le texte de chaque nouvelle notification : `role="status"` (annonce polie) et `role="alert"` pour `danger`. Des notifications simultanées sont toutes annoncées, un message identique au précédent aussi. Les notifications affichées forment une région (repère) nommée par `label`.
 - **WCAG 2.2.1 (réglage du délai)** : le délai est suspendu tant que le pointeur ou le focus est sur les notifications, et tant que l'onglet est masqué. Il reprend là où il s'était arrêté.
-- **Clavier** : les boutons de fermeture suivent l'ordre de tabulation, à l'endroit où `SocleToaster` est monté (placez-le en fin de page). `Échap` ferme la notification qui a le focus ; le focus passe à la suivante, ou revient à l'élément qui l'avait avant.
+- **Clavier** : les boutons de fermeture suivent l'ordre de tabulation, à l'endroit où `SocleToaster` est monté (placez-le en fin de page). `Échap` ferme la notification qui a le focus ; le focus passe à la suivante, ou revient à l'élément qui l'avait avant. À la souris, il revient toujours à cet élément, pour ne pas suspendre le délai de la suivante.
 - **Animations** : entrée et sortie en fondu avec un léger glissement depuis le bord ; avec `prefers-reduced-motion`, fondu seul.
 - **Une seule file** : `toast()` alimente une file commune à toute l'application. Montez un seul `SocleToaster`.
