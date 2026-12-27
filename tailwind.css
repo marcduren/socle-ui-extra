@@ -22,8 +22,9 @@
     --socle-color-tooltip: var(--color-slate-900);
     --socle-color-on-tooltip: var(--color-white);
 
-    /* Notifications (SocleToaster) : succès et avertissement (erreur : --socle-color-danger,
-       information : --socle-color-accent, fournis par socle-ui) */
+    /* Notifications (SocleToaster) : information, succès et avertissement
+       (erreur : --socle-color-danger, fourni par socle-ui) */
+    --socle-color-info: var(--color-blue-600);
     --socle-color-success: var(--color-green-600);
     --socle-color-warning: var(--color-amber-500);
   }
@@ -32,6 +33,7 @@
 @theme inline {
   --color-socle-tooltip: var(--socle-color-tooltip);
   --color-socle-on-tooltip: var(--socle-color-on-tooltip);
+  --color-socle-info: var(--socle-color-info);
   --color-socle-success: var(--socle-color-success);
   --color-socle-warning: var(--socle-color-warning);
 }
@@ -187,9 +189,12 @@
   }
 
   /* --- Notification --- */
+  /* Fond et bordure teintés par la couleur de la variante, mêlée à la surface (donc au thème). */
   .socle-toast {
-    --_tone: var(--socle-color-accent);
+    --_tone: var(--socle-color-info);
     pointer-events: auto;
+    border-color: color-mix(in oklab, var(--_tone) 50%, var(--socle-color-surface));
+    background-color: color-mix(in oklab, var(--_tone) 14%, var(--socle-color-surface));
   }
 
   .socle-toast[data-variant="success"] { --_tone: var(--socle-color-success); }

@@ -317,7 +317,7 @@ const regionAttrs = computed(() =>
           :key="t.id"
           :data-toast-id="t.id"
           :data-variant="t.variant"
-          class="socle-toast flex items-start gap-3 rounded-socle border border-socle-border-subtle bg-socle-surface py-3 ps-3 pe-2 text-sm text-socle-text shadow-lg"
+          class="socle-toast flex items-start gap-3 rounded-socle border py-3 ps-3 pe-2 text-sm text-socle-text shadow-lg"
         >
           <svg
             class="socle-toast-icon mt-px size-5 shrink-0"
@@ -353,7 +353,7 @@ const regionAttrs = computed(() =>
             type="button"
             data-close
             :aria-label="closeLabel"
-            class="-my-0.5 shrink-0 cursor-pointer rounded-socle-sm p-1 text-socle-text-subtle outline-none hover:bg-socle-surface-hover hover:text-socle-text focus-visible:ring-2 focus-visible:ring-socle-accent/50"
+            class="-my-0.5 shrink-0 cursor-pointer rounded-socle-sm p-1 text-socle-text-muted outline-none hover:bg-socle-text/10 hover:text-socle-text focus-visible:ring-2 focus-visible:ring-socle-accent/50"
             @click="close(t.id, $event.detail === 0)"
           >
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

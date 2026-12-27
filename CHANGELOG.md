@@ -6,8 +6,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Ajouté
+
+- Token `--socle-color-info` (`blue-600`), couleur des notifications d'information.
+
 ### Modifié
 
+- `SocleToaster` : les variantes se distinguent mieux. Le fond et la bordure de la notification sont teintés par sa couleur, et non plus l'icône seule ; `info` est bleue au lieu de prendre `--socle-color-accent`, trop proche du vert de `success`. Pour garder l'ancienne couleur : `--socle-color-info: var(--socle-color-accent)`.
 - Démo : notifications au-dessus d'une boîte modale et simultanées, envoi d'un formulaire avec `SocleTimeInput`, `clear()`, infobulle pilotée désactivable ; socle-ui 0.16.2.
 
 ## [0.3.0] - 2026-12-22

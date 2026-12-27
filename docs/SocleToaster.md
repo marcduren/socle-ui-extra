@@ -53,7 +53,7 @@ Options de `toast()` :
 | `--socle-toaster-width` | `min(24rem, 100vw - 2rem)` | Largeur des notifications. |
 | `--socle-toaster-gap` | `0.5rem` | Espace entre deux notifications. |
 
-Couleurs : la notification prend la surface de socle-ui (`--socle-color-surface`, `--socle-color-text`, `--socle-color-border-subtle`) ; son icône prend la couleur de la variante : `--socle-color-accent` (information), `--socle-color-success` (succès, `green-600`), `--socle-color-warning` (avertissement, `amber-500`), `--socle-color-danger` (erreur). `--socle-color-success` et `--socle-color-warning` sont définis par `socle-ui-extra/tailwind.css` ; pour un thème sombre, éclaircissez-les par exemple (`green-500` / `amber-400`).
+Couleurs : l'icône prend la couleur de la variante, qui teinte aussi le fond et la bordure (mêlée à `--socle-color-surface`) ; le texte garde `--socle-color-text`. Couleurs des variantes : `--socle-color-info` (information, `blue-600`), `--socle-color-success` (succès, `green-600`), `--socle-color-warning` (avertissement, `amber-500`), `--socle-color-danger` (erreur). `--socle-color-info`, `--socle-color-success` et `--socle-color-warning` sont définis par `socle-ui-extra/tailwind.css` ; pour un thème sombre, éclaircissez-les par exemple (`blue-400` / `green-500` / `amber-400`).
 
 ## Fonctionnement
 
