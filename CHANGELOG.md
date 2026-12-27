@@ -6,6 +6,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+## [0.5.0] - 2026-12-27
+
 ### Ajouté
 
 - Directive `v-tooltip` (`vTooltip`) : une `SocleTooltip` sur un élément, sans slot `trigger`. Valeur : texte ou objet d'options ; argument : placement ; modificateur `label`. Types `TooltipOptions` et `TooltipValue`.
@@ -58,7 +60,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Tokens `--socle-color-success` et `--socle-color-warning`.
 - Démo : section SocleToaster ; lien vers la documentation GitHub de chaque composant ; boutons `socle-button-*` et `SocleSelect` de socle-ui.
 
-[Non publié]: https://github.com/marcduren/socle-ui-extra/compare/v0.4.0...HEAD
+[Non publié]: https://github.com/marcduren/socle-ui-extra/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/marcduren/socle-ui-extra/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/marcduren/socle-ui-extra/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/marcduren/socle-ui-extra/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/marcduren/socle-ui-extra/compare/v0.1.0...v0.2.0
