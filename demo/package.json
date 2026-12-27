@@ -10,7 +10,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "socle-ui": "^0.15.1",
+    "socle-ui": "^0.16.2",
     "vue": "^3.5.0"
   },
   "devDependencies": {

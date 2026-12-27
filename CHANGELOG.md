@@ -6,6 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Modifié
+
+- Démo : notifications au-dessus d'une boîte modale et simultanées, envoi d'un formulaire avec `SocleTimeInput`, `clear()`, infobulle pilotée désactivable ; socle-ui 0.16.2.
+
 ## [0.3.0] - 2026-12-22
 
 ### Ajouté
