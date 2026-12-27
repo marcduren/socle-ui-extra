@@ -22,6 +22,7 @@
   "files": [
     "index.ts",
     "toast.ts",
+    "tooltip.ts",
     "*.vue",
     "tailwind.css",
     "docs",

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /*
   Démo de socle-ui-extra : infobulles sur des boutons (texte et icônes), les quatre placements,
-  une infobulle dans un SoclePopover et une infobulle pilotée par v-model ; notifications
+  la directive v-tooltip, une infobulle dans un SoclePopover et une infobulle pilotée par v-model ; notifications
   (quatre variantes, sans délai, simultanées, au-dessus d'une boîte modale, positions) ;
   saisie d'une heure (bornes, pas, états, envoi d'un formulaire, clear()).
 */
@@ -13,6 +13,7 @@ import {
   SocleTooltip,
   clearToasts,
   toast,
+  vTooltip,
   type ToastPosition,
   type ToastVariant,
   type TooltipPlacement,
@@ -155,6 +156,20 @@ function submitTimes(e: Event) {
           Une infobulle plus longue revient à la ligne au-delà de sa largeur maximale, fixée par
           --socle-tooltip-max-width.
         </SocleTooltip>
+      </div>
+
+      <p class="text-sm text-socle-text-muted">Directive v-tooltip : texte, placement et nom accessible (v-tooltip:right.label), options sur un champ :</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <button v-tooltip="disabled ? null : 'Enregistre un brouillon'" type="button" class="socle-button">Brouillon</button>
+        <button v-tooltip:right.label="'Ajouter'" type="button" class="socle-button w-9 px-0">
+          <span aria-hidden="true">+</span>
+        </button>
+        <input
+          v-tooltip="{ text: 'Huit caractères au moins', placement: 'bottom', delay: 0 }"
+          aria-label="Code"
+          placeholder="Code"
+          class="socle-field-box py-1.5 text-sm outline-none"
+        />
       </div>
 
       <p class="text-sm text-socle-text-muted">Dans un SoclePopover (l'infobulle ne le ferme pas) et pilotée par v-model (« Désactiver l'infobulle », plus haut, la masque aussi) :</p>

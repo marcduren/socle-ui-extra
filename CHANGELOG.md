@@ -6,6 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Ajouté
+
+- Directive `v-tooltip` (`vTooltip`) : une `SocleTooltip` sur un élément, sans slot `trigger`. Valeur : texte ou objet d'options ; argument : placement ; modificateur `label`. Types `TooltipOptions` et `TooltipValue`.
+
 ## [0.4.0] - 2026-12-27
 
 ### Ajouté

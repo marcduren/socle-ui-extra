@@ -24,6 +24,32 @@ Pour un bouton sans texte visible, l'infobulle lui donne son nom :
 </SocleTooltip>
 ```
 
+## Directive `v-tooltip`
+
+Pour un simple texte, la directive évite le slot `trigger` :
+
+```vue
+<script setup lang="ts">
+import { vTooltip } from 'socle-ui-extra'
+</script>
+
+<template>
+  <button v-tooltip="'Enregistre sans fermer le formulaire'" type="button">Enregistrer</button>
+  <button v-tooltip:right.label="'Supprimer'" type="button"><IconTrash aria-hidden="true" /></button>
+  <input v-tooltip="{ text: 'Huit caractères au moins', placement: 'bottom', delay: 0 }" />
+</template>
+```
+
+Dans `<script setup>`, l'import suffit. Pour toute l'application : `app.directive('tooltip', vTooltip)`.
+
+- **Valeur** : le texte, ou un objet avec les [props](#props) ci-dessous et `class` (classes de l'infobulle). Sans texte (`''`, `null`, `undefined`), il n'y a pas d'infobulle.
+- **Argument** : `placement` (`v-tooltip:bottom`).
+- **Modificateur** : `.label`, équivalent de la prop `label`. Les options de l'objet l'emportent sur l'argument et le modificateur.
+
+Le comportement est celui du composant. Les identifiants ARIA et l'`anchor-name` déjà présents sur l'élément sont conservés. L'infobulle est rendue dans la boîte de dialogue ou le popover qui contient l'élément, sinon dans `<body>`. Le lien ARIA est posé au montage : il est absent du rendu serveur.
+
+Pour un contenu en slot, un v-model ou les méthodes `show()` / `hide()`, utilisez le composant.
+
 ## Props
 
 | Prop | Type | Défaut | Description |

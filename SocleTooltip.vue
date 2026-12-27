@@ -9,6 +9,8 @@
       </template>
     </SocleTooltip>
 
+  Pour un simple texte, la directive v-tooltip (tooltip.ts) évite le slot `trigger`.
+
   - API Popover : `popover="hint"` (top layer ; n'interfère pas avec les popovers « auto »
     ouverts, comme un SoclePopover) ; repli sur `popover="manual"` si le navigateur l'ignore.
   - CSS Anchor Positioning : `position-area`, `position-try-fallbacks` (retournement quand la
@@ -66,6 +68,18 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right'
 
+/** Props du slot `trigger`, à lier sur le déclencheur. */
+export type TooltipTriggerProps = {
+  'aria-describedby'?: string
+  'aria-labelledby'?: string
+  style: Record<string, string>
+  onPointerenter: (e: PointerEvent) => void
+  onPointerleave: () => void
+  onPointerdown: () => void
+  onFocusin: (e: FocusEvent) => void
+  onFocusout: () => void
+}
+
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
@@ -91,19 +105,8 @@ const props = withDefaults(
 
 const open = defineModel<boolean>({ default: false })
 
-type TriggerProps = {
-  'aria-describedby'?: string
-  'aria-labelledby'?: string
-  style: Record<string, string>
-  onPointerenter: (e: PointerEvent) => void
-  onPointerleave: () => void
-  onPointerdown: () => void
-  onFocusin: (e: FocusEvent) => void
-  onFocusout: () => void
-}
-
 defineSlots<{
-  trigger?(props: { props: TriggerProps; open: boolean }): unknown
+  trigger?(props: { props: TooltipTriggerProps; open: boolean }): unknown
   default?(): unknown
 }>()
 
@@ -161,7 +164,7 @@ function update() {
 }
 
 /* ---------- Déclencheur ---------- */
-const triggerProps = computed<TriggerProps>(() => ({
+const triggerProps = computed<TooltipTriggerProps>(() => ({
   [props.label ? 'aria-labelledby' : 'aria-describedby']: tooltipId,
   style: { 'anchor-name': anchorName },
   onPointerenter(e: PointerEvent) {
