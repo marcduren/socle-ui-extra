@@ -28,6 +28,22 @@ Dans la feuille CSS principale de l'application, après Tailwind et socle-ui :
 import { SocleTimeInput, SocleToaster, SocleTooltip, toast, vTooltip } from 'socle-ui-extra'
 ```
 
+### Avec Vite : exclure le paquet du pré-assemblage
+
+> [!WARNING]
+> Sans ce réglage, les notifications de `toast()` ne s'affichent pas en développement (`vite dev`), sans aucune erreur. Le build de production n'est pas concerné.
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  optimizeDeps: {
+    exclude: ['socle-ui-extra'],
+  },
+})
+```
+
+En développement, Vite pré-assemble les dépendances mais laisse les fichiers `.vue` à part. La file des notifications (`toast.ts`) est alors chargée deux fois : `toast()` écrit dans une copie, `SocleToaster` lit l'autre.
+
 ## Démo
 
 ```sh
