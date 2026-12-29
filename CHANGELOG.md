@@ -6,6 +6,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 ## [Non publié]
 
+### Corrigé
+
+- Directive `v-tooltip` : ralentissement au montage d'une page comptant beaucoup d'infobulles. `SocleTooltip` n'est plus montée qu'au premier survol ou focus de l'élément ; d'ici là, un élément caché porte le texte pour le lien ARIA.
+
 ### Documentation
 
 - README : avec Vite, exclure le paquet de `optimizeDeps`, sans quoi les notifications ne s'affichent pas en développement.

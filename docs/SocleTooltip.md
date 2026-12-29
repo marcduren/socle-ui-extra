@@ -48,6 +48,8 @@ Dans `<script setup>`, l'import suffit. Pour toute l'application : `app.directiv
 
 Le comportement est celui du composant. Les identifiants ARIA et l'`anchor-name` déjà présents sur l'élément sont conservés. L'infobulle est rendue dans la boîte de dialogue ou le popover qui contient l'élément, sinon dans `<body>`. Le lien ARIA est posé au montage : il est absent du rendu serveur.
 
+L'infobulle elle-même n'est montée qu'au premier survol ou focus de l'élément : une page peut en déclarer beaucoup (une par ligne de tableau, par exemple). D'ici là, un élément caché porte son texte pour les lecteurs d'écran.
+
 Pour un contenu en slot, un v-model ou les méthodes `show()` / `hide()`, utilisez le composant.
 
 ## Props

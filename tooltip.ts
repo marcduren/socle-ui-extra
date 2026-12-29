@@ -10,6 +10,8 @@
   - argument     : placement ; modificateur `label` : l'infobulle nomme l'élément. Les options l'emportent.
   - Rendu        : l'infobulle est placée dans la boîte de dialogue ou le popover qui contient
     l'élément (hors d'une boîte modale, elle serait inerte), sinon dans <body>.
+  - Performances : SocleTooltip n'est montée qu'au premier survol ou focus. D'ici là, un simple
+    élément caché porte le texte, pour le lien ARIA.
 */
 import { h, render, type AppContext, type DirectiveBinding, type ObjectDirective } from 'vue'
 import SocleTooltip, { type TooltipPlacement, type TooltipTriggerProps } from './SocleTooltip.vue'
@@ -31,12 +33,19 @@ export type TooltipValue = string | null | undefined | TooltipOptions
 type Binding = DirectiveBinding<TooltipValue, 'label', TooltipPlacement>
 
 interface Instance {
+  /** Identifiant de l'infobulle, stable avant et après l'activation. */
+  id: string
+  /** Avant l'activation : description cachée. Ensuite : racine de rendu de SocleTooltip. */
   host: HTMLElement
-  context: AppContext | null
+  /** Application de l'élément. */
+  app: AppContext | undefined
+  /** Contexte de rendu de SocleTooltip ; `undefined` tant qu'elle n'est pas montée. */
+  context?: AppContext | null
+  options: TooltipOptions
+  /** Dernières options appliquées, pour ne pas refaire le rendu sans raison. */
+  key: string
   /** Props du slot `trigger`, à reporter sur l'élément. */
   trigger: TooltipTriggerProps | null
-  /** Dernières options rendues, pour ne pas refaire le rendu sans raison. */
-  key: string
   listeners: AbortController
 }
 
@@ -53,54 +62,82 @@ function resolve({ value, arg, modifiers }: Binding): TooltipOptions {
 }
 
 function create(el: HTMLElement, binding: Binding): Instance {
+  const app = binding.instance?.$.appContext
+  const id = `${app?.config.idPrefix || 'v'}-tip${count++}`
+
   const host = document.createElement('div')
-  host.style.display = 'contents'
+  host.id = id
+  host.hidden = true
   ;(el.closest('dialog, [popover]') ?? document.body).append(host)
 
-  // Chaque infobulle est une racine de rendu : sans préfixe propre, useId() y redonnerait
-  // toujours le même identifiant.
-  const app = binding.instance?.$.appContext
-  let context: AppContext | null = null
-  if (app) {
-    // Hérite de la configuration au lieu de la copier : Vue avertit si l'on lit certaines options.
-    const config: AppContext['config'] = Object.create(app.config, {
-      idPrefix: { value: `${app.config.idPrefix || 'v'}-tip${count++}` },
-    })
-    context = { ...app, config }
-  }
-
-  const instance: Instance = { host, context, trigger: null, key: '', listeners: new AbortController() }
+  const instance: Instance = { id, host, app, options: {}, key: '', trigger: null, listeners: new AbortController() }
   const { signal } = instance.listeners
-  el.addEventListener('pointerenter', (e) => instance.trigger?.onPointerenter(e), { signal })
+  /** Props du déclencheur ; monte l'infobulle si ce n'est pas encore fait. */
+  const trigger = () => {
+    if (instance.context === undefined) activate(el, instance)
+    return instance.trigger
+  }
+  el.addEventListener('pointerenter', (e) => trigger()?.onPointerenter(e), { signal })
   el.addEventListener('pointerleave', () => instance.trigger?.onPointerleave(), { signal })
-  el.addEventListener('pointerdown', () => instance.trigger?.onPointerdown(), { signal })
-  el.addEventListener('focusin', (e) => instance.trigger?.onFocusin(e), { signal })
+  el.addEventListener('pointerdown', () => trigger()?.onPointerdown(), { signal })
+  el.addEventListener('focusin', (e) => trigger()?.onFocusin(e), { signal })
   el.addEventListener('focusout', () => instance.trigger?.onFocusout(), { signal })
   instances.set(el, instance)
   return instance
 }
 
+/** Premier survol ou focus : SocleTooltip remplace la description cachée, avec le même identifiant. */
+function activate(el: HTMLElement, instance: Instance) {
+  const { id, host, app } = instance
+  // Chaque infobulle est une racine de rendu : sans préfixe propre, useId() y redonnerait
+  // toujours le même identifiant.
+  instance.context = null
+  if (app) {
+    // Hérite de la configuration au lieu de la copier : Vue avertit si l'on lit certaines options.
+    const config: AppContext['config'] = Object.create(app.config, { idPrefix: { value: id } })
+    instance.context = { ...app, config }
+  }
+
+  host.textContent = ''
+  host.removeAttribute('id')
+  host.hidden = false
+  host.style.display = 'contents'
+  renderTooltip(instance)
+  anchor(el, instance)
+}
+
+function renderTooltip(instance: Instance) {
+  const { id, options } = instance
+  const vnode = h(SocleTooltip, { ...options, id, text: options.text! }, {
+    trigger: ({ props }: { props: TooltipTriggerProps }) => {
+      instance.trigger = props
+      return []
+    },
+  })
+  vnode.appContext = instance.context ?? null
+  render(vnode, instance.host)
+}
+
 /** Ajoute ou retire un identifiant dans un attribut ARIA, sans toucher aux autres. */
 function toggleId(el: HTMLElement, attr: string, id: string, on: boolean) {
-  const ids = (el.getAttribute(attr) ?? '').split(/\s+/).filter((v) => v && v !== id)
-  if (on) ids.push(id)
-  if (ids.length) el.setAttribute(attr, ids.join(' '))
+  const ids = (el.getAttribute(attr) ?? '').split(/\s+/).filter(Boolean)
+  if (ids.includes(id) === on) return
+  const next = on ? [...ids, id] : ids.filter((v) => v !== id)
+  if (next.length) el.setAttribute(attr, next.join(' '))
   else el.removeAttribute(attr)
 }
 
-/** Reporte le lien ARIA et `anchor-name` sur l'élément, ou les retire. */
-function link(el: HTMLElement, trigger: TooltipTriggerProps, on: boolean) {
-  const { 'aria-labelledby': labelledby, 'aria-describedby': describedby } = trigger
-  const id = (labelledby ?? describedby)!
-  toggleId(el, 'aria-labelledby', id, on && !!labelledby)
-  toggleId(el, 'aria-describedby', id, on && !!describedby)
-
+/** Pose `anchor-name` sur l'élément. */
+function anchor(el: HTMLElement, { trigger }: Instance) {
+  const name = trigger?.style['anchor-name']
+  // getComputedStyle est coûteux (il force le calcul des styles) : seulement s'il manque.
+  if (!name || anchorNames(el.style).includes(name)) return
   // Un `anchor-name` déjà présent (déclencheur d'un SoclePopover, par exemple) est conservé.
-  const anchor = trigger.style['anchor-name']!
-  const current = on ? getComputedStyle(el).getPropertyValue('anchor-name') : el.style.getPropertyValue('anchor-name')
-  const names = current.split(/,\s*/).filter((n) => n && n !== 'none' && n !== anchor)
-  if (on) names.push(anchor)
-  el.style.setProperty('anchor-name', names.join(', '))
+  el.style.setProperty('anchor-name', [...anchorNames(getComputedStyle(el)), name].join(', '))
+}
+
+function anchorNames(style: CSSStyleDeclaration) {
+  return style.getPropertyValue('anchor-name').split(/,\s*/).filter((n) => n && n !== 'none')
 }
 
 function update(el: HTMLElement, binding: Binding) {
@@ -111,17 +148,14 @@ function update(el: HTMLElement, binding: Binding) {
   const key = JSON.stringify(options)
   if (key !== instance.key) {
     instance.key = key
-    const vnode = h(SocleTooltip, { ...options, text: options.text }, {
-      trigger: ({ props }: { props: TooltipTriggerProps }) => {
-        instance.trigger = props
-        return []
-      },
-    })
-    vnode.appContext = instance.context
-    render(vnode, instance.host)
+    instance.options = options
+    if (instance.context === undefined) instance.host.textContent = options.text
+    else renderTooltip(instance)
   }
   // À chaque mise à jour : Vue a pu réécrire les attributs de l'élément.
-  if (instance.trigger) link(el, instance.trigger, true)
+  toggleId(el, 'aria-labelledby', instance.id, !!options.label)
+  toggleId(el, 'aria-describedby', instance.id, !options.label)
+  anchor(el, instance)
 }
 
 function destroy(el: HTMLElement) {
@@ -129,8 +163,11 @@ function destroy(el: HTMLElement) {
   if (!instance) return
   instances.delete(el)
   instance.listeners.abort()
-  if (instance.trigger) link(el, instance.trigger, false)
-  render(null, instance.host)
+  toggleId(el, 'aria-labelledby', instance.id, false)
+  toggleId(el, 'aria-describedby', instance.id, false)
+  const name = instance.trigger?.style['anchor-name']
+  if (name) el.style.setProperty('anchor-name', anchorNames(el.style).filter((n) => n !== name).join(', '))
+  if (instance.context !== undefined) render(null, instance.host)
   instance.host.remove()
 }
 
