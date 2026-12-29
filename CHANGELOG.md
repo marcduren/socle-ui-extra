@@ -4,7 +4,7 @@ Les changements notables de socle-ui-extra sont consignés ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet applique le [versionnage sémantique](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [0.5.1] - 2026-12-29
 
 ### Corrigé
 
@@ -68,6 +68,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 - Tokens `--socle-color-success` et `--socle-color-warning`.
 - Démo : section SocleToaster ; lien vers la documentation GitHub de chaque composant ; boutons `socle-button-*` et `SocleSelect` de socle-ui.
 
+[0.5.1]: https://github.com/marcduren/socle-ui-extra/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/marcduren/socle-ui-extra/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/marcduren/socle-ui-extra/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/marcduren/socle-ui-extra/compare/v0.2.0...v0.3.0
