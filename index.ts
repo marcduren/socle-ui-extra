@@ -9,3 +9,9 @@ export type { TooltipOptions, TooltipValue } from './tooltip'
 export type { ToastPosition } from './SocleToaster.vue'
 export type { TimeInputLabels } from './SocleTimeInput.vue'
 export type { ToastItem, ToastOptions, ToastVariant } from './toast'
+
+/**
+ * Version de socle-ui-extra, identique au champ `version` de package.json.
+ * À modifier avec lui à chaque publication.
+ */
+export const version = '0.5.1'

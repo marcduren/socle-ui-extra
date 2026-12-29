@@ -28,6 +28,12 @@ Dans la feuille CSS principale de l'application, après Tailwind et socle-ui :
 import { SocleTimeInput, SocleToaster, SocleTooltip, toast, vTooltip } from 'socle-ui-extra'
 ```
 
+La version du paquet est exportée sous forme de chaîne, pour l'afficher ou la journaliser :
+
+```ts
+import { version } from 'socle-ui-extra' // '0.5.1'
+```
+
 ### Avec Vite : exclure le paquet du pré-assemblage
 
 > [!WARNING]
