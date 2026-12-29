@@ -31,7 +31,7 @@ import { SocleTimeInput, SocleToaster, SocleTooltip, toast, vTooltip } from 'soc
 La version du paquet est exportée sous forme de chaîne, pour l'afficher ou la journaliser :
 
 ```ts
-import { version } from 'socle-ui-extra' // '0.5.1'
+import { version } from 'socle-ui-extra' // '0.6.0'
 ```
 
 ### Avec Vite : exclure le paquet du pré-assemblage

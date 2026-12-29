@@ -14,4 +14,4 @@ export type { ToastItem, ToastOptions, ToastVariant } from './toast'
  * Version de socle-ui-extra, identique au champ `version` de package.json.
  * À modifier avec lui à chaque publication.
  */
-export const version = '0.5.1'
+export const version = '0.6.0'
